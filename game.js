@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     const output = document.getElementById('output');
     const input = document.getElementById('input');
+    const gameImage = document.getElementById('game-image');
 
     const gameState = {
         currentRoom: 'bridge',
@@ -22,6 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
             bridge: {
                 name: 'The Bridge',
                 description: "You are on the bridge of your spaceship, the 'Stardust Drifter'. The view of distant galaxies is breathtaking, but a blaring red alarm reminds you of your current predicament: the hyperdrive is busted. Your co-pilot, Captain Eva, is here, looking worried. Exits lead [north] to the engine room, [south] to the living quarters, and [east] to the cargo bay.",
+                image: "https://placehold.co/400x400/000000/00FF00/png?text=Spaceship\\nBridge",
                 exits: {
                     north: 'engineRoom',
                     south: 'livingQuarters',
@@ -33,6 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
             engineRoom: {
                 name: 'Engine Room',
                 description: "The engine room is a chaotic mess of sparking wires and hissing pipes. The hyperdrive core is in the center, looking sad and decidedly not hyper. A faint smell of ozone and desperation hangs in the air. A small [maintenance] hatch is set in the floor. The exit is [south] back to the bridge.",
+                image: "https://placehold.co/400x400/000000/00FF00/png?text=Engine+Room",
                 exits: {
                     south: 'bridge',
                     maintenance: 'maintenanceTunnel'
@@ -46,6 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
             maintenanceTunnel: {
                 name: 'Maintenance Tunnel',
                 description: "It's a cramped and dusty tunnel. You can barely stand up. A single flickering light illuminates a series of conduits and a small, forgotten toolbox. The only way out is back [up] into the engine room.",
+                image: "https://placehold.co/400x400/000000/00FF00/png?text=Maintenance\\nTunnel",
                 exits: {
                     up: 'engineRoom'
                 },
@@ -58,6 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
             livingQuarters: {
                 name: 'Living Quarters',
                 description: "A small, cozy room with a bunk, a small table, and a holographic chess set. It's a welcome respite from the chaos. An exit leads [north] back to the bridge. Eva's datapad is on the table.",
+                image: "https://placehold.co/400x400/000000/00FF00/png?text=Living\\nQuarters",
                 exits: {
                     north: 'bridge',
                 },
@@ -70,6 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
             cargoBay: {
                 name: 'Cargo Bay',
                 description: "The cavernous cargo bay is mostly empty, save for a few stray crates. A large docking hatch dominates one wall. Suddenly, a loud clang echoes from the hatch, followed by the hiss of a plasma torch!",
+                image: "https://placehold.co/400x400/000000/00FF00/png?text=Cargo+Bay",
                 exits: {
                     west: 'bridge',
                 },
@@ -82,6 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         world.rooms.cargoBay.characters.push('zorp');
                         gameState.flags.zorpEncountered = true;
                         world.rooms.cargoBay.description = "The cavernous cargo bay is mostly empty, save for a few stray crates. The notorious pirate Zorp is here, looking you over with an amused expression. The docking hatch he just carved open is still smoking.";
+                        updateImage(world.characters.zorp.image);
                     }
                 }
             },
@@ -90,6 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
             eva: {
                 name: 'Captain Eva',
                 description: 'Your co-pilot and oldest friend. She is sharp, resourceful, and currently very stressed about the hyperdrive.',
+                image: "https://placehold.co/400x400/000000/00FF00/png?text=Captain+Eva",
                 dialogue: {
                     default: "We need to get the hyperdrive working, or we're just cosmic dust.",
                     flirt: "Is that a twinkle in your eye, or just a reflection of the emergency lights? Either way, I like it.",
@@ -100,6 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
             zorp: {
                 name: 'Zorp',
                 description: 'A notorious space pirate with a devilish grin and a surprising love for poetry. He seems to have a soft spot for... you?',
+                image: "https://placehold.co/400x400/000000/00FF00/png?text=Zorp\\nthe+Pirate",
                 dialogue: {
                     default: "Well, well. What have we here? A ship in distress? I'm here to help... for a price.",
                     flirt: "Forget this rust bucket. Come with me, and we'll write sonnets across the stars.",
@@ -115,6 +124,16 @@ document.addEventListener('DOMContentLoaded', () => {
         p.textContent = text;
         output.appendChild(p);
         output.scrollTop = output.scrollHeight; // Auto-scroll
+    }
+
+    function updateImage(url) {
+        if (url) {
+            gameImage.src = url;
+            gameImage.style.display = 'block';
+        } else {
+            gameImage.src = '';
+            gameImage.style.display = 'none';
+        }
     }
 
     function handleCommand(command) {
@@ -162,6 +181,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function look() {
         const room = world.rooms[gameState.currentRoom];
+
+        if (room.characters.length > 0) {
+            updateImage(world.characters[room.characters[0]].image);
+        } else {
+            updateImage(room.image);
+        }
+
         printToOutput(room.description);
 
         if (room.items.length > 0) {
@@ -185,10 +211,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 gameState.lastCheckpoint = gameState.currentRoom;
             }
 
-            look();
             if (newRoom.onEnter) {
                 newRoom.onEnter();
             }
+            look();
         } else {
             printToOutput("You can't go that way.");
         }
@@ -205,7 +231,9 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (itemInInventory) {
             printToOutput(itemInInventory.description);
         } else if (characterInRoom) {
-            printToOutput(world.characters[characterInRoom].description);
+            const character = world.characters[characterInRoom];
+            updateImage(character.image);
+            printToOutput(character.description);
         } else {
             printToOutput(`You don't see any "${target}" here.`);
         }
@@ -243,6 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
             printToOutput("You play for a while. The logical challenge is a good distraction. You feel a bit closer to Eva.");
             gameState.romance.eva++;
             gameState.flags.playedChessWithEva = true;
+            updateImage(world.characters.eva.image);
             printToOutput("(Your relationship with Eva has improved.)");
             return;
         }
@@ -286,6 +315,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (itemToUse === 'wrench' && onWhat === 'zorp' && room.name === 'Cargo Bay' && room.characters.includes('zorp')) {
             printToOutput("You brandish the wrench threateningly. Zorp just raises an eyebrow.");
             printToOutput("'Bold, but foolish,' he says, and his blaster is in his hand in a flash. You don't even see it coming.");
+            updateImage(world.characters.zorp.image);
             respawn();
             return;
         }
@@ -303,6 +333,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const character = world.characters[characterInRoom];
+        updateImage(character.image);
         printToOutput(`You talk to ${character.name}.`);
 
         // Character specific dialogue

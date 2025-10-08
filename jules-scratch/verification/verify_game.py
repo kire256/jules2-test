@@ -9,36 +9,38 @@ def run_verification(playwright):
         # Navigate to the game
         page.goto("http://localhost:8000")
 
-        # Wait for the initial text to appear
-        expect(page.locator("#output")).to_contain_text("Cosmic Love Triangle")
-
-        # Define the input element
+        # Define elements
+        output_panel = page.locator("#output")
         input_field = page.locator("#input")
+        image_panel = page.locator("#game-image")
+
+        # Initial checks
+        expect(output_panel).to_contain_text("Cosmic Love Triangle")
+        expect(image_panel).to_be_visible()
+        expect(image_panel).to_have_attribute("src", "https://placehold.co/400x400/000000/00FF00/png?text=Captain+Eva")
 
         # Helper function to send command
         def send_command(command):
             input_field.fill(command)
             input_field.press("Enter")
 
-        # --- Gameplay sequence using aliases ---
-        send_command("l") # Look
+        # --- Gameplay sequence ---
         send_command("go north") # To engine room
-        send_command("get wrench") # get instead of take
-        send_command("x manual") # x instead of examine
-        send_command("take manual") # take still works
-        send_command("i") # inventory
-        send_command("go south") # To bridge
-        send_command("go south") # To living quarters
-        send_command("use chess set") # Interact with Eva
-        send_command("go north") # Back to bridge
-        send_command("go east") # To cargo bay, meet Zorp
-        send_command("talk zorp") # Interact with Zorp
+        expect(image_panel).to_have_attribute("src", "https://placehold.co/400x400/000000/00FF00/png?text=Engine+Room")
 
-        # Assert that the final interaction text is visible
-        expect(page.locator("#output")).to_contain_text("Your relationship with Zorp has... changed.")
+        send_command("go south") # To bridge
+        expect(image_panel).to_have_attribute("src", "https://placehold.co/400x400/000000/00FF00/png?text=Captain+Eva")
+
+        send_command("go east") # To cargo bay, meet Zorp
+        expect(image_panel).to_have_attribute("src", "https://placehold.co/400x400/000000/00FF00/png?text=Zorp\\nthe+Pirate")
+
+        send_command("talk zorp") # Interact with Zorp
+        expect(output_panel).to_contain_text("Your relationship with Zorp has... changed.")
+        # Add assertion to check image AFTER talking to Zorp
+        expect(image_panel).to_have_attribute("src", "https://placehold.co/400x400/000000/00FF00/png?text=Zorp\\nthe+Pirate")
 
         # Take a screenshot of the final state
-        page.screenshot(path="jules-scratch/verification/verification.png")
+        page.screenshot(path="jules-scratch/verification/verification-final.png")
 
     finally:
         browser.close()
