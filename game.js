@@ -126,6 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Basic command handling will be expanded here
         switch (action) {
             case 'look':
+            case 'l':
                 look();
                 break;
             case 'go':
@@ -137,9 +138,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 go(action === 'go' ? target : action);
                 break;
             case 'examine':
+            case 'x':
                 examine(target);
                 break;
             case 'take':
+            case 'get':
                 take(target);
                 break;
             case 'use':
@@ -153,7 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 showInventory();
                 break;
             default:
-                printToOutput("Unknown command. Try 'look', 'go [direction]', 'examine [item]', 'use [item]', 'take [item]', 'talk [person]', or 'inventory'.");
+                printToOutput("Unknown command. Try 'look' (l), 'go [direction]' (n,s,e,w), 'examine [item]' (x), 'use [item]', 'take' (get), or 'inventory' (i).");
         }
     }
 

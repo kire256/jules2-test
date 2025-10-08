@@ -20,10 +20,13 @@ def run_verification(playwright):
             input_field.fill(command)
             input_field.press("Enter")
 
-        # --- Gameplay sequence ---
+        # --- Gameplay sequence using aliases ---
+        send_command("l") # Look
         send_command("go north") # To engine room
-        send_command("take wrench")
-        send_command("take manual")
+        send_command("get wrench") # get instead of take
+        send_command("x manual") # x instead of examine
+        send_command("take manual") # take still works
+        send_command("i") # inventory
         send_command("go south") # To bridge
         send_command("go south") # To living quarters
         send_command("use chess set") # Interact with Eva
