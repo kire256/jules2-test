@@ -1,0 +1,60 @@
+body {
+    background-color: #000;
+    color: #0F0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+#game-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    border: 2px solid #0F0;
+    border-radius: 5px;
+    box-shadow: 0 0 10px #0F0;
+}
+
+#output {
+    height: 400px;
+    overflow-y: auto;
+    margin-bottom: 20px;
+    white-space: pre-wrap;
+}
+
+#input-container {
+    display: flex;
+    align-items: center;
+}
+
+.prompt {
+    margin-right: 10px;
+}
+
+#input {
+    background-color: transparent;
+    border: none;
+    color: #0F0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 16px;
+    width: 100%;
+    outline: none;
+}
+
+/* Scrollbar styling for a more thematic look */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #000;
+    border: 1px solid #0F0;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #0F0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #0A0;
+}
